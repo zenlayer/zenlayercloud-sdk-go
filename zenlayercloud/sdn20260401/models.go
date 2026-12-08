@@ -696,6 +696,10 @@ type CreatePortRequest struct {
     // 注意：关联`标签键`不能重复。
     Tags *TagAssociation `json:"tags,omitempty"`
 
+    // LagName 新建 LAG 的名称。
+    // 传入后新建一个 LAG，新端口作为其首个成员。
+    LagName *string `json:"lagName,omitempty"`
+
 }
 
 // MarketingInfo 描述市场活动的相关信息。
@@ -751,6 +755,10 @@ type CreatePortResponseParams struct {
 
     // PortId 创建成功的数据中心端口 ID。
     PortId *string `json:"portId,omitempty"`
+
+    // LagId 新建的 LAG ID。
+    // 仅传入 `lagName` 时返回。
+    LagId *string `json:"lagId,omitempty"`
 
 }
 
@@ -930,6 +938,10 @@ type PortInfo struct {
 
     // PortType 数据中心端口规格。
     PortType *string `json:"portType,omitempty"`
+
+    // PortMode 数据中心端口模式。
+    // LAG 表示该记录是一个 LAG，其 `portId` 即 LAG ID，可直接用于创建业务。
+    PortMode *string `json:"portMode,omitempty"`
 
     // DcId 数据中心ID。
     DcId *string `json:"dcId,omitempty"`
@@ -4429,6 +4441,417 @@ type InternetHaLink struct {
 
     // Interconnect 互联 IP 配置。
     Interconnect *InternetInterconnect `json:"interconnect,omitempty"`
+
+}
+
+// AddLagMemberRequest 
+type AddLagMemberRequest struct {
+    *common.BaseRequest
+
+    // LagId LAG ID。
+    LagId *string `json:"lagId,omitempty"`
+
+    // PortId 要加入 LAG 的数据中心端口 ID。
+    // 端口须与 LAG 位于同一数据中心，端口规格和端口类别与 LAG 一致，处于 RUNNING 状态、未加入其他 LAG，且其上没有业务。
+    // 可通过 **DescribeLagAvailablePorts** 接口（传入 `lagId`）获取。
+    PortId *string `json:"portId,omitempty"`
+
+}
+
+type AddLagMemberResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response struct {
+		RequestId string `json:"requestId,omitempty"`
+	} `json:"response,omitempty"`
+
+}
+
+// RemoveLagMemberRequest 
+type RemoveLagMemberRequest struct {
+    *common.BaseRequest
+
+    // LagId LAG ID。
+    LagId *string `json:"lagId,omitempty"`
+
+    // PortId 要移除的成员端口 ID。
+    PortId *string `json:"portId,omitempty"`
+
+}
+
+type RemoveLagMemberResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response struct {
+		RequestId string `json:"requestId,omitempty"`
+	} `json:"response,omitempty"`
+
+}
+
+// DeleteLagRequest 
+type DeleteLagRequest struct {
+    *common.BaseRequest
+
+    // LagId LAG ID。
+    LagId *string `json:"lagId,omitempty"`
+
+}
+
+type DeleteLagResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response struct {
+		RequestId string `json:"requestId,omitempty"`
+	} `json:"response,omitempty"`
+
+}
+
+// DescribeLagTrafficRequest 
+type DescribeLagTrafficRequest struct {
+    *common.BaseRequest
+
+    // LagId LAG ID。
+    LagId *string `json:"lagId,omitempty"`
+
+    // StartTime 查询开始时间。
+    // ISO8601 标准 UTC 格式：YYYY-MM-DDThh:mm:ssZ。
+    StartTime *string `json:"startTime,omitempty"`
+
+    // EndTime 查询结束时间。
+    // ISO8601 标准 UTC 格式：YYYY-MM-DDThh:mm:ssZ。
+    EndTime *string `json:"endTime,omitempty"`
+
+    // Period 数据采样周期。
+    // 单位为秒。
+    Period *int `json:"period,omitempty"`
+
+    // Statistic 采样周期内流量数据的统计方式。
+    Statistic *string `json:"statistic,omitempty"`
+
+}
+
+type DescribeLagTrafficResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response *DescribeLagTrafficResponseParams `json:"response,omitempty"`
+
+}
+
+// DescribeLagTrafficResponseParams 
+type DescribeLagTrafficResponseParams struct {
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    // DataList LAG 聚合流量明细数据列表。
+    DataList []*TrafficData `json:"dataList,omitempty"`
+
+    // In95 入方向 95 峰值流量。
+    In95 *int64 `json:"in95,omitempty"`
+
+    // InAvg 入方向平均流量。
+    InAvg *int64 `json:"inAvg,omitempty"`
+
+    // InMax 入方向最大流量。
+    InMax *int64 `json:"inMax,omitempty"`
+
+    // InMin 入方向最小流量。
+    InMin *int64 `json:"inMin,omitempty"`
+
+    // Out95 出方向 95 峰值流量。
+    Out95 *int64 `json:"out95,omitempty"`
+
+    // OutAvg 出方向平均流量。
+    OutAvg *int64 `json:"outAvg,omitempty"`
+
+    // OutMax 出方向最大流量。
+    OutMax *int64 `json:"outMax,omitempty"`
+
+    // OutMin 出方向最小流量。
+    OutMin *int64 `json:"outMin,omitempty"`
+
+    // Unit 流量单位。
+    // 如 bps。
+    Unit *string `json:"unit,omitempty"`
+
+    // MemberTrafficRatios 各成员端口在查询时间段内的流量占比。
+    // 共享的 LAG 返回空列表。
+    MemberTrafficRatios []*LagMemberTrafficRatio `json:"memberTrafficRatios,omitempty"`
+
+}
+
+// LagMemberTrafficRatio 描述 LAG 成员端口的流量占比。
+type LagMemberTrafficRatio struct {
+
+    // PortId 成员端口 ID。
+    PortId *string `json:"portId,omitempty"`
+
+    // PortName 成员端口名称。
+    PortName *string `json:"portName,omitempty"`
+
+    // InPercentage 入方向流量占 LAG 总流量的百分比。
+    // 按查询时间段内的平均流量计算，保留 1 位小数。
+    InPercentage *float64 `json:"inPercentage,omitempty"`
+
+    // OutPercentage 出方向流量占 LAG 总流量的百分比。
+    // 按查询时间段内的平均流量计算，保留 1 位小数。
+    OutPercentage *float64 `json:"outPercentage,omitempty"`
+
+}
+
+// DescribeLagsRequest 
+type DescribeLagsRequest struct {
+    *common.BaseRequest
+
+    // PageSize 每页数量。
+    PageSize *int `json:"pageSize,omitempty"`
+
+    // PageNum 页码。
+    PageNum *int `json:"pageNum,omitempty"`
+
+    // LagIds LAG ID 列表。
+    LagIds []string `json:"lagIds,omitempty"`
+
+    // LagName LAG 名称。
+    // 支持模糊匹配、忽略大小写。
+    LagName *string `json:"lagName,omitempty"`
+
+    // DcId 数据中心 ID。
+    // 可通过 **DescribeDataCenters** 接口获取。
+    DcId *string `json:"dcId,omitempty"`
+
+    // ResourceGroupId 资源组 ID。
+    // 不传则返回该用户可见的所有资源组内的 LAG。
+    ResourceGroupId *string `json:"resourceGroupId,omitempty"`
+
+}
+
+type DescribeLagsResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response *DescribeLagsResponseParams `json:"response,omitempty"`
+
+}
+
+// DescribeLagsResponseParams 
+type DescribeLagsResponseParams struct {
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    // TotalCount 符合条件的数据总数。
+    TotalCount *int `json:"totalCount,omitempty"`
+
+    // DataSet LAG 列表结果集。
+    DataSet []*LagDetail `json:"dataSet,omitempty"`
+
+}
+
+// LagDetail 描述 LAG 的详细信息。
+type LagDetail struct {
+
+    // LagId LAG ID。
+    LagId *string `json:"lagId,omitempty"`
+
+    // LagName LAG 名称。
+    LagName *string `json:"lagName,omitempty"`
+
+    // DcId 数据中心 ID。
+    DcId *string `json:"dcId,omitempty"`
+
+    // DcName 数据中心名称。
+    DcName *string `json:"dcName,omitempty"`
+
+    // CityName 城市名称。
+    CityName *string `json:"cityName,omitempty"`
+
+    // AreaName 所在大区名称。
+    AreaName *string `json:"areaName,omitempty"`
+
+    // PortType 成员端口规格。
+    // LAG 内所有成员端口规格一致。
+    PortType *string `json:"portType,omitempty"`
+
+    // PortCategory 数据中心端口类别。
+    // LAG 内所有成员端口类别一致。
+    PortCategory *string `json:"portCategory,omitempty"`
+
+    // TotalBandwidth LAG 总带宽。
+    // 单位 Mbps。
+    // 带宽数据尚未同步时为空。
+    TotalBandwidth *int `json:"totalBandwidth,omitempty"`
+
+    // UsedBandwidth LAG 上业务已分配的带宽。
+    // 单位 Mbps。
+    // 带宽数据尚未同步时为空。
+    UsedBandwidth *int `json:"usedBandwidth,omitempty"`
+
+    // LagStatus LAG 业务状态。
+    LagStatus *string `json:"lagStatus,omitempty"`
+
+    // ConnectionStatus LAG 连接状态。
+    ConnectionStatus *string `json:"connectionStatus,omitempty"`
+
+    // MemberCount 成员端口数量。
+    MemberCount *int `json:"memberCount,omitempty"`
+
+    // MemberUpCount 物理状态为 Up 的成员端口数量。
+    MemberUpCount *int `json:"memberUpCount,omitempty"`
+
+    // BusinessCount LAG 上的业务数量。
+    // 包括二层网络专线和三层网络。
+    BusinessCount *int `json:"businessCount,omitempty"`
+
+    // IsDeletable 是否允许删除 LAG。
+    // 仅当 LAG 不是共享的、其上没有业务且只有 1 个成员端口时为 true。
+    IsDeletable *bool `json:"isDeletable,omitempty"`
+
+    // IsShared 是否为其他账号共享的 LAG。
+    // 共享的 LAG 不能管理成员端口，也不能删除。
+    IsShared *bool `json:"isShared,omitempty"`
+
+    // Members 成员端口列表。
+    // 共享的 LAG 返回空列表。
+    Members []*LagMember `json:"members,omitempty"`
+
+    // CreatedTime 创建时间。
+    CreatedTime *string `json:"createdTime,omitempty"`
+
+}
+
+// LagMember 描述 LAG 成员端口的信息。
+type LagMember struct {
+
+    // PortId 成员端口 ID。
+    PortId *string `json:"portId,omitempty"`
+
+    // PortName 成员端口名称。
+    PortName *string `json:"portName,omitempty"`
+
+    // PhysicalStatus 成员端口物理状态。
+    PhysicalStatus *string `json:"physicalStatus,omitempty"`
+
+    // MemberStatus 成员端口在 LAG 中的操作状态。
+    MemberStatus *string `json:"memberStatus,omitempty"`
+
+    // LacpStatus 成员端口的 LACP 协商状态。
+    LacpStatus *string `json:"lacpStatus,omitempty"`
+
+    // JoinTime 加入 LAG 的时间。
+    JoinTime *string `json:"joinTime,omitempty"`
+
+}
+
+// CreateLagRequest 
+type CreateLagRequest struct {
+    *common.BaseRequest
+
+    // PortId 作为 LAG 首个成员的数据中心端口 ID。
+    // 端口须处于 RUNNING 状态、未加入其他 LAG，且其上没有业务。
+    // 可通过 **DescribeLagAvailablePorts** 接口（不传 `lagId`）获取。
+    PortId *string `json:"portId,omitempty"`
+
+    // LagName LAG 名称。
+    LagName *string `json:"lagName,omitempty"`
+
+}
+
+type CreateLagResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response *CreateLagResponseParams `json:"response,omitempty"`
+
+}
+
+// CreateLagResponseParams 
+type CreateLagResponseParams struct {
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    // LagId LAG ID。
+    LagId *string `json:"lagId,omitempty"`
+
+}
+
+// ModifyLagAttributeRequest 
+type ModifyLagAttributeRequest struct {
+    *common.BaseRequest
+
+    // LagId LAG ID。
+    LagId *string `json:"lagId,omitempty"`
+
+    // LagName LAG 名称。
+    LagName *string `json:"lagName,omitempty"`
+
+}
+
+type ModifyLagAttributeResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response struct {
+		RequestId string `json:"requestId,omitempty"`
+	} `json:"response,omitempty"`
+
+}
+
+// DescribeLagAvailablePortsRequest 
+type DescribeLagAvailablePortsRequest struct {
+    *common.BaseRequest
+
+    // LagId LAG ID。
+    // 传入时返回可加入该 LAG 的数据中心端口；不传时返回可用于创建 LAG 的数据中心端口。
+    LagId *string `json:"lagId,omitempty"`
+
+}
+
+type DescribeLagAvailablePortsResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response *DescribeLagAvailablePortsResponseParams `json:"response,omitempty"`
+
+}
+
+// DescribeLagAvailablePortsResponseParams 
+type DescribeLagAvailablePortsResponseParams struct {
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    // DataSet 可用的数据中心端口列表。
+    DataSet []*LagAvailablePort `json:"dataSet,omitempty"`
+
+}
+
+// LagAvailablePort 描述可加入 LAG 的数据中心端口。
+type LagAvailablePort struct {
+
+    // PortId 数据中心端口 ID。
+    PortId *string `json:"portId,omitempty"`
+
+    // PortName 数据中心端口名称。
+    PortName *string `json:"portName,omitempty"`
+
+    // PortType 数据中心端口规格。
+    PortType *string `json:"portType,omitempty"`
+
+    // PhysicalStatus 数据中心端口物理状态。
+    PhysicalStatus *string `json:"physicalStatus,omitempty"`
+
+    // CityName 城市名称。
+    CityName *string `json:"cityName,omitempty"`
 
 }
 

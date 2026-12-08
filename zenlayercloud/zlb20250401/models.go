@@ -1178,11 +1178,16 @@ type ListenerBackend struct {
 
     // InstanceId 实例ID。
     // 可通过调用 **zec:DescribeInstances** 从返回的instanceId字段获取。
+    // 后端为其他账号的实例时为空，此时通过`nicId`识别。
     InstanceId *string `json:"instanceId,omitempty"`
 
     // PrivateIpAddress 实例上绑定网卡的私网IP地址。
     // 负载均衡实例的`ipStackType`为`IPv6`时，返回的是该实例网卡上的IPv6地址。
     PrivateIpAddress *string `json:"privateIpAddress,omitempty"`
+
+    // NicId 后端IP所在网卡的ID。
+    // 仅当后端为其他账号的实例时返回，可通过调用 **zec:DescribeNetworkInterfaces** 查询该网卡。
+    NicId *string `json:"nicId,omitempty"`
 
     // Weight 后端服务修改后的转发权重。
     // 创建绑定服务器时默认值为100；修改时如果不指定，则不会修改。
@@ -1366,11 +1371,16 @@ type ListenerBackendHealth struct {
 
     // InstanceId 实例ID。
     // 可通过调用 **zec:DescribeInstances** 从返回的instanceId字段获取。
+    // 后端为其他账号的实例时为空，此时通过`nicId`识别。
     InstanceId *string `json:"instanceId,omitempty"`
 
     // PrivateIpAddress 实例上绑定网卡的私网IP地址。
     // 负载均衡实例的`ipStackType`为`IPv6`时，返回的是该实例网卡上的IPv6地址。
     PrivateIpAddress *string `json:"privateIpAddress,omitempty"`
+
+    // NicId 后端IP所在网卡的ID。
+    // 仅当后端为其他账号的实例时返回，可通过调用 **zec:DescribeNetworkInterfaces** 查询该网卡。
+    NicId *string `json:"nicId,omitempty"`
 
     // Weight 后端服务修改后的转发权重。
     // 创建绑定服务器时默认值为100；修改时如果不指定，则不会修改。

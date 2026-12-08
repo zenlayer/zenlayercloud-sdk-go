@@ -19,7 +19,7 @@ import (
 )
 
 // version this value will be replaced while build: -ldflags="-X 'common.version=x.x.x'"
-var version = "0.2.60"
+var version = "0.2.61"
 
 const SdkLang = "go"
 

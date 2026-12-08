@@ -414,6 +414,12 @@ type LocalDisk struct {
     // 可通过调用 **DescribeLocalDiskSpecs** 获取可用区支持的种类。
     DiskCategory *string `json:"diskCategory,omitempty"`
 
+    // HostFailurePolicy 本地盘的灾难处理策略，即宿主机发生灾难时本地盘数据与实例的处理方式。
+    // 该参数仅用于 **CreateZecInstances** 的入参。
+    // 同一实例的所有本地盘必须取相同的值。
+    // 默认值：`DISCARD_DATA_AND_RECOVER`。
+    HostFailurePolicy *string `json:"hostFailurePolicy,omitempty"`
+
 }
 
 type InquiryPriceCreateInstanceResponse struct {
@@ -754,8 +760,9 @@ type Tag struct {
 // InstanceOptions 实例选项配置。
 type InstanceOptions struct {
 
+    // Deprecated: NestedVirtualization 已废弃，请不要使用。
     // NestedVirtualization 是否启用嵌套虚拟化。
-    // 如果要开启嵌套虚拟化，需要联系Support开通，否则设置无效。
+    // 该功能已下线。
     NestedVirtualization *bool `json:"nestedVirtualization,omitempty"`
 
 }
@@ -2339,6 +2346,55 @@ type ImageCopyProgress struct {
 
 }
 
+// ImportImageRequest 
+type ImportImageRequest struct {
+    *common.BaseRequest
+
+    // SourceUrl 镜像文件的下载链接，需为公开可访问的第三方存储链接。
+    SourceUrl *string `json:"sourceUrl,omitempty"`
+
+    // ImageName 名称。
+    // 范围2到63个字符。
+    // 仅支持输入字母、数字、-/_和英文句点(.)。
+    // 且必须以数字或字母开头和结尾。
+    ImageName *string `json:"imageName,omitempty"`
+
+    // RegionId 镜像导入成功后分发到的节点ID。
+    // 可通过调用 **DescribeRegions** 获取。
+    RegionId *string `json:"regionId,omitempty"`
+
+    // OsDistro 镜像的操作系统，例如 Ubuntu、CentOS、Other Linux。
+    // 仅用于控制台展示镜像名称，不影响导入。
+    OsDistro *string `json:"osDistro,omitempty"`
+
+    // ResourceGroupId 镜像所放的资源组ID，如不指定则放入默认资源组。
+    ResourceGroupId *string `json:"resourceGroupId,omitempty"`
+
+    // Tags 导入镜像时关联的标签。
+    // 注意：·关联`标签键`不能重复。
+    Tags *TagAssociation `json:"tags,omitempty"`
+
+}
+
+type ImportImageResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response *ImportImageResponseParams `json:"response,omitempty"`
+
+}
+
+// ImportImageResponseParams 
+type ImportImageResponseParams struct {
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    // ImageId 镜像ID。
+    ImageId *string `json:"imageId,omitempty"`
+
+}
+
 type DescribeDiskRegionsRequest struct {
     *common.BaseRequest
 
@@ -2554,6 +2610,10 @@ type DiskInfo struct {
     // LocalDiskCategory 本地盘种类。
     // 仅本地盘（`diskType`为`LOCAL`）返回。
     LocalDiskCategory *string `json:"localDiskCategory,omitempty"`
+
+    // HostFailurePolicy 本地盘的灾难处理策略。
+    // 仅本地盘（`diskType`为`LOCAL`）返回。
+    HostFailurePolicy *string `json:"hostFailurePolicy,omitempty"`
 
     // DiskSize 云盘的大小。
     // 单位：GiB。
@@ -3067,6 +3127,10 @@ type LocalDiskSpec struct {
     // 单位：GiB。
     // 本地盘只能按固定容量档位购买，创建实例或询价时作为`localDisks.diskSize`传入。
     DiskSize *int `json:"diskSize,omitempty"`
+
+    // InstanceTypes 可配置该规格本地盘的实例类型族列表，如`z2a`。
+    // 只有实例规格（如`z2a.cpu.1`）的第一段（实例类型族）在列表中的实例才能配置该规格。
+    InstanceTypes []string `json:"instanceTypes,omitempty"`
 
 }
 
@@ -4358,6 +4422,9 @@ type DescribeCidrsRequest struct {
     // Asn 根据ASN编号进行过滤。
     Asn *int `json:"asn,omitempty"`
 
+    // Anycast 根据是否为Anycast IP进行过滤。
+    Anycast *bool `json:"anycast,omitempty"`
+
     // ResourceGroupId 根据资源组ID进行过滤。
     ResourceGroupId *string `json:"resourceGroupId,omitempty"`
 
@@ -4462,6 +4529,13 @@ type CidrInfo struct {
     // Asn ASN编号。
     // 仅当CIDR来源为BYOIP时存在。
     Asn *int `json:"asn,omitempty"`
+
+    // Anycast 是否为Anycast IP。
+    Anycast *bool `json:"anycast,omitempty"`
+
+    // AdvertiseStatus 地址块在所在地域的宣告状态。
+    // 仅当CIDR来源为BYOIP且已创建成功时存在，创建中或创建失败时不返回。
+    AdvertiseStatus *string `json:"advertiseStatus,omitempty"`
 
     // Tags 该CIDR地址段关联的标签。
     Tags *Tags `json:"tags,omitempty"`
@@ -4700,6 +4774,9 @@ type DescribeIpv6CidrsRequest struct {
     // Asn 根据ASN编号进行过滤。
     Asn *int `json:"asn,omitempty"`
 
+    // Anycast 根据是否为Anycast IP进行过滤。
+    Anycast *bool `json:"anycast,omitempty"`
+
     // ResourceGroupId 根据资源组ID进行过滤。
     ResourceGroupId *string `json:"resourceGroupId,omitempty"`
 
@@ -4797,6 +4874,13 @@ type Ipv6CidrInfo struct {
     // 仅当CIDR来源为BYOIP时存在。
     Asn *int `json:"asn,omitempty"`
 
+    // Anycast 是否为Anycast IP。
+    Anycast *bool `json:"anycast,omitempty"`
+
+    // AdvertiseStatus 地址块在所在地域的宣告状态。
+    // 仅当CIDR来源为BYOIP且已创建成功时存在，创建中或创建失败时不返回。
+    AdvertiseStatus *string `json:"advertiseStatus,omitempty"`
+
     // Tags 该CIDR地址段关联的标签。
     Tags *Tags `json:"tags,omitempty"`
 
@@ -4890,6 +4974,11 @@ type ByoipCreateItem struct {
     // 与CIDR掩码长度的差值不超过4，且最大不超过64。
     // 默认为CIDR的掩码长度。
     SubnetMaskLength *int `json:"subnetMaskLength,omitempty"`
+
+    // Anycast 是否以Anycast IP方式宣告。
+    // 开启后同一地址段可在多个区域分别宣告。
+    // 默认为false。
+    Anycast *bool `json:"anycast,omitempty"`
 
 }
 
@@ -5311,6 +5400,90 @@ type ByoipLineAvailability struct {
 
 }
 
+// WithdrawCidrAdvertisementRequest 
+type WithdrawCidrAdvertisementRequest struct {
+    *common.BaseRequest
+
+    // CidrId 要撤销宣告的IPv4 CIDR地址块ID。
+    // 可通过调用 **DescribeCidrs** 获取。
+    CidrId *string `json:"cidrId,omitempty"`
+
+}
+
+type WithdrawCidrAdvertisementResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response struct {
+		RequestId string `json:"requestId,omitempty"`
+	} `json:"response,omitempty"`
+
+}
+
+// ResumeCidrAdvertisementRequest 
+type ResumeCidrAdvertisementRequest struct {
+    *common.BaseRequest
+
+    // CidrId 要恢复宣告的IPv4 CIDR地址块ID。
+    // 可通过调用 **DescribeCidrs** 获取。
+    CidrId *string `json:"cidrId,omitempty"`
+
+}
+
+type ResumeCidrAdvertisementResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response struct {
+		RequestId string `json:"requestId,omitempty"`
+	} `json:"response,omitempty"`
+
+}
+
+// WithdrawIpv6CidrAdvertisementRequest 
+type WithdrawIpv6CidrAdvertisementRequest struct {
+    *common.BaseRequest
+
+    // CidrId 要撤销宣告的IPv6 CIDR地址块ID。
+    // 可通过调用 **DescribeIpv6Cidrs** 获取。
+    CidrId *string `json:"cidrId,omitempty"`
+
+}
+
+type WithdrawIpv6CidrAdvertisementResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response struct {
+		RequestId string `json:"requestId,omitempty"`
+	} `json:"response,omitempty"`
+
+}
+
+// ResumeIpv6CidrAdvertisementRequest 
+type ResumeIpv6CidrAdvertisementRequest struct {
+    *common.BaseRequest
+
+    // CidrId 要恢复宣告的IPv6 CIDR地址块ID。
+    // 可通过调用 **DescribeIpv6Cidrs** 获取。
+    CidrId *string `json:"cidrId,omitempty"`
+
+}
+
+type ResumeIpv6CidrAdvertisementResponse struct {
+    *common.BaseResponse
+
+    RequestId *string `json:"requestId,omitempty"`
+
+    Response struct {
+		RequestId string `json:"requestId,omitempty"`
+	} `json:"response,omitempty"`
+
+}
+
 // DescribeEipNetworkLineTypesRequest 
 type DescribeEipNetworkLineTypesRequest struct {
     *common.BaseRequest
@@ -5578,6 +5751,9 @@ type DescribeEipsRequest struct {
     // 可通过调用 **DescribeCidrs** 获取。
     CidrIds []string `json:"cidrIds,omitempty"`
 
+    // Anycast 按照EIP是否为Anycast IP过滤。
+    Anycast *bool `json:"anycast,omitempty"`
+
     // ResourceGroupId 按照EIP所属的资源组ID过滤。
     ResourceGroupId *string `json:"resourceGroupId,omitempty"`
 
@@ -5667,6 +5843,10 @@ type EipInfo struct {
 
     // CidrId EIP来自的CIDR地址段ID。
     CidrId *string `json:"cidrId,omitempty"`
+
+    // Anycast 是否为Anycast IP。
+    // 取所属CIDR地址段的标记，不来自CIDR的EIP为false。
+    Anycast *bool `json:"anycast,omitempty"`
 
     // Deprecated: NicId 已废弃，请不要使用。
     // NicId EIP关联的网卡ID。
@@ -10816,11 +10996,15 @@ type DdosFingerprintRule struct {
     Offset *int `json:"offset,omitempty"`
 
     // MatchBytes 检测载荷。
-    // 不含0x的16进制 小写 补足2位。
+    // 不含0x的16进制 小写 补足2位；填 * 表示匹配任意载荷。
     MatchBytes *string `json:"matchBytes,omitempty"`
 
     // Action 设置指纹匹配后的动作。
     Action *string `json:"action,omitempty"`
+
+    // Priority 指纹规则优先级。
+    // 取值范围：0~65535，值越小优先级越高。
+    Priority *int `json:"priority,omitempty"`
 
 }
 

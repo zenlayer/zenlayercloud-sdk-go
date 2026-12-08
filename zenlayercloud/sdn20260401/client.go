@@ -1781,3 +1781,187 @@ func (c *Client) DescribeInternets(request *DescribeInternetsRequest) (response 
 	return
 }
 
+func NewAddLagMemberRequest() (request *AddLagMemberRequest) {
+	request = &AddLagMemberRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "AddLagMember")
+
+	return
+}
+
+func NewAddLagMemberResponse() (response *AddLagMemberResponse) {
+	response = &AddLagMemberResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// AddLagMember 添加已有数据中心端口到 LAG。
+func (c *Client) AddLagMember(request *AddLagMemberRequest) (response *AddLagMemberResponse, err error) {
+	response = NewAddLagMemberResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewRemoveLagMemberRequest() (request *RemoveLagMemberRequest) {
+	request = &RemoveLagMemberRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "RemoveLagMember")
+
+	return
+}
+
+func NewRemoveLagMemberResponse() (response *RemoveLagMemberResponse) {
+	response = &RemoveLagMemberResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// RemoveLagMember 移除 LAG 的成员端口，移除后的端口保留为普通数据中心端口。
+func (c *Client) RemoveLagMember(request *RemoveLagMemberRequest) (response *RemoveLagMemberResponse, err error) {
+	response = NewRemoveLagMemberResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewDeleteLagRequest() (request *DeleteLagRequest) {
+	request = &DeleteLagRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "DeleteLag")
+
+	return
+}
+
+func NewDeleteLagResponse() (response *DeleteLagResponse) {
+	response = &DeleteLagResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// DeleteLag 删除 LAG，唯一的成员端口保留为普通数据中心端口。
+func (c *Client) DeleteLag(request *DeleteLagRequest) (response *DeleteLagResponse, err error) {
+	response = NewDeleteLagResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewDescribeLagTrafficRequest() (request *DescribeLagTrafficRequest) {
+	request = &DescribeLagTrafficRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "DescribeLagTraffic")
+
+	return
+}
+
+func NewDescribeLagTrafficResponse() (response *DescribeLagTrafficResponse) {
+	response = &DescribeLagTrafficResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// DescribeLagTraffic 查询 LAG 的聚合流量及各成员端口的流量占比。
+func (c *Client) DescribeLagTraffic(request *DescribeLagTrafficRequest) (response *DescribeLagTrafficResponse, err error) {
+	response = NewDescribeLagTrafficResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewDescribeLagsRequest() (request *DescribeLagsRequest) {
+	request = &DescribeLagsRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "DescribeLags")
+
+	return
+}
+
+func NewDescribeLagsResponse() (response *DescribeLagsResponse) {
+	response = &DescribeLagsResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// DescribeLags 查询 LAG 列表及其成员端口。
+func (c *Client) DescribeLags(request *DescribeLagsRequest) (response *DescribeLagsResponse, err error) {
+	response = NewDescribeLagsResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewCreateLagRequest() (request *CreateLagRequest) {
+	request = &CreateLagRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "CreateLag")
+
+	return
+}
+
+func NewCreateLagResponse() (response *CreateLagResponse) {
+	response = &CreateLagResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// CreateLag 使用已有数据中心端口创建 LAG，该端口作为 LAG 的首个成员。
+func (c *Client) CreateLag(request *CreateLagRequest) (response *CreateLagResponse, err error) {
+	response = NewCreateLagResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewModifyLagAttributeRequest() (request *ModifyLagAttributeRequest) {
+	request = &ModifyLagAttributeRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "ModifyLagAttribute")
+
+	return
+}
+
+func NewModifyLagAttributeResponse() (response *ModifyLagAttributeResponse) {
+	response = &ModifyLagAttributeResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// ModifyLagAttribute 修改 LAG 名称。
+func (c *Client) ModifyLagAttribute(request *ModifyLagAttributeRequest) (response *ModifyLagAttributeResponse, err error) {
+	response = NewModifyLagAttributeResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewDescribeLagAvailablePortsRequest() (request *DescribeLagAvailablePortsRequest) {
+	request = &DescribeLagAvailablePortsRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "DescribeLagAvailablePorts")
+
+	return
+}
+
+func NewDescribeLagAvailablePortsResponse() (response *DescribeLagAvailablePortsResponse) {
+	response = &DescribeLagAvailablePortsResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// DescribeLagAvailablePorts 查询可用于创建 LAG 或可加入指定 LAG 的数据中心端口。
+func (c *Client) DescribeLagAvailablePorts(request *DescribeLagAvailablePortsRequest) (response *DescribeLagAvailablePortsResponse, err error) {
+	response = NewDescribeLagAvailablePortsResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+

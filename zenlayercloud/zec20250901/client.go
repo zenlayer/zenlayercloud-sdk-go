@@ -884,6 +884,29 @@ func (c *Client) DescribeImageCopyProgress(request *DescribeImageCopyProgressReq
 	return
 }
 
+func NewImportImageRequest() (request *ImportImageRequest) {
+	request = &ImportImageRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "ImportImage")
+
+	return
+}
+
+func NewImportImageResponse() (response *ImportImageResponse) {
+	response = &ImportImageResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// ImportImage 通过镜像文件下载链接导入自定义镜像，导入完成后自动分发到指定节点。
+func (c *Client) ImportImage(request *ImportImageRequest) (response *ImportImageResponse, err error) {
+	response = NewImportImageResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
 func NewDescribeDiskRegionsRequest() (request *DescribeDiskRegionsRequest) {
 	request = &DescribeDiskRegionsRequest{
 		BaseRequest: &common.BaseRequest{},
@@ -2329,6 +2352,98 @@ func NewDescribeByoipRegionAvailabilityResponse() (response *DescribeByoipRegion
 // DescribeByoipRegionAvailability 查询各区域各线路的BYOIP支持状态，包括已支持、计划支持和暂不支持。
 func (c *Client) DescribeByoipRegionAvailability(request *DescribeByoipRegionAvailabilityRequest) (response *DescribeByoipRegionAvailabilityResponse, err error) {
 	response = NewDescribeByoipRegionAvailabilityResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewWithdrawCidrAdvertisementRequest() (request *WithdrawCidrAdvertisementRequest) {
+	request = &WithdrawCidrAdvertisementRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "WithdrawCidrAdvertisement")
+
+	return
+}
+
+func NewWithdrawCidrAdvertisementResponse() (response *WithdrawCidrAdvertisementResponse) {
+	response = &WithdrawCidrAdvertisementResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// WithdrawCidrAdvertisement 撤销BYOIP IPv4 CIDR地址块在所在地域的宣告。
+func (c *Client) WithdrawCidrAdvertisement(request *WithdrawCidrAdvertisementRequest) (response *WithdrawCidrAdvertisementResponse, err error) {
+	response = NewWithdrawCidrAdvertisementResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewResumeCidrAdvertisementRequest() (request *ResumeCidrAdvertisementRequest) {
+	request = &ResumeCidrAdvertisementRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "ResumeCidrAdvertisement")
+
+	return
+}
+
+func NewResumeCidrAdvertisementResponse() (response *ResumeCidrAdvertisementResponse) {
+	response = &ResumeCidrAdvertisementResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// ResumeCidrAdvertisement 恢复BYOIP IPv4 CIDR地址块在所在地域的宣告。
+func (c *Client) ResumeCidrAdvertisement(request *ResumeCidrAdvertisementRequest) (response *ResumeCidrAdvertisementResponse, err error) {
+	response = NewResumeCidrAdvertisementResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewWithdrawIpv6CidrAdvertisementRequest() (request *WithdrawIpv6CidrAdvertisementRequest) {
+	request = &WithdrawIpv6CidrAdvertisementRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "WithdrawIpv6CidrAdvertisement")
+
+	return
+}
+
+func NewWithdrawIpv6CidrAdvertisementResponse() (response *WithdrawIpv6CidrAdvertisementResponse) {
+	response = &WithdrawIpv6CidrAdvertisementResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// WithdrawIpv6CidrAdvertisement 撤销BYOIP IPv6 CIDR地址块在所在地域的宣告。
+func (c *Client) WithdrawIpv6CidrAdvertisement(request *WithdrawIpv6CidrAdvertisementRequest) (response *WithdrawIpv6CidrAdvertisementResponse, err error) {
+	response = NewWithdrawIpv6CidrAdvertisementResponse()
+	err = c.ApiCall(request, response)
+	return
+}
+
+func NewResumeIpv6CidrAdvertisementRequest() (request *ResumeIpv6CidrAdvertisementRequest) {
+	request = &ResumeIpv6CidrAdvertisementRequest{
+		BaseRequest: &common.BaseRequest{},
+	}
+	request.Init().InitWithApiInfo(SERVICE, APIVersion, "ResumeIpv6CidrAdvertisement")
+
+	return
+}
+
+func NewResumeIpv6CidrAdvertisementResponse() (response *ResumeIpv6CidrAdvertisementResponse) {
+	response = &ResumeIpv6CidrAdvertisementResponse{
+		BaseResponse: &common.BaseResponse{},
+	}
+	return
+}
+
+// ResumeIpv6CidrAdvertisement 恢复BYOIP IPv6 CIDR地址块在所在地域的宣告。
+func (c *Client) ResumeIpv6CidrAdvertisement(request *ResumeIpv6CidrAdvertisementRequest) (response *ResumeIpv6CidrAdvertisementResponse, err error) {
+	response = NewResumeIpv6CidrAdvertisementResponse()
 	err = c.ApiCall(request, response)
 	return
 }
