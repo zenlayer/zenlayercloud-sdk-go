@@ -396,6 +396,7 @@ type CreateLoadBalancerRequest struct {
     // 该子网需支持IPv4，与`regionId`同区域且属于负载均衡所在的VPC。
     // 仅`ipStackType`为`IPv4`时可指定。
     // `regionId`所在地域需支持负载均衡内网IP，可调用 **DescribeLoadBalancerRegions** 查看`supportPrivateIp`；不支持时返回`OPERATION_DENIED_LB_REGION_NOT_SUPPORT_PRIVATE_IP`。
+    // 负载均衡内网IP需团队开通后使用，未开通时返回`OPERATION_DENIED_LB_PRIVATE_IP_NOT_ENABLED`。
     // 内网VIP与公网IP共同占用单个负载均衡的VIP配额。
     PrivateIpSubnetId *string `json:"privateIpSubnetId,omitempty"`
 
@@ -446,6 +447,7 @@ type CreateLoadBalancerRequest struct {
 
     // BandwidthClusterId 共享带宽包ID。
     // 指定此参数时，IP网络计费模式(`internetChargeType`)需为`BandwidthCluster`，否则该参数不生效。
+    // 新建公网IP时，须为本账号下的共享带宽包，且其城市与线路须与负载均衡所在节点及公网IP的线路类型(`networkLineType`)一致。
     BandwidthClusterId *string `json:"bandwidthClusterId,omitempty"`
 
     // ResourceGroupId 资源组ID。
@@ -465,6 +467,11 @@ type CreateLoadBalancerRequest struct {
     // SecurityGroupId 负载均衡实例绑定的安全组ID。
     // 可以通过调用 **zec:DescribeSecurityGroups** 获取。
     SecurityGroupId *string `json:"securityGroupId,omitempty"`
+
+    // DryRun 是否只预检本次请求。
+    // 为`true`时只做受理校验（子网、安全组、配额、内网VIP余量、带宽、共享带宽包、新建公网IP的库存等），不创建负载均衡、不产生订单；校验不通过时返回对应错误码，通过时`orderNumber`为空、`loadBalancerIds`为空列表。
+    // 库存在预检之后仍可能被占用，实际创建时仍可能因库存不足失败。
+    DryRun *bool `json:"dryRun,omitempty"`
 
 }
 
@@ -1243,6 +1250,7 @@ type BackendServer struct {
 
     // PrivateIpAddress 实例上绑定网卡的私网IP地址。
     // 负载均衡实例的`ipStackType`为`IPv6`时，此处填该实例网卡上的IPv6地址（公网或内网均可），且必须同时指定`instanceId`，不支持只填IP地址。
+    // 同一实例的多个IP可分别作为后端服务器；同一IP在一个监听器下只能注册一次。
     PrivateIpAddress *string `json:"privateIpAddress,omitempty"`
 
     // Weight 后端服务修改后的转发权重。

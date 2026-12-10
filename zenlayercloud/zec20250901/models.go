@@ -696,6 +696,7 @@ type CreateZecInstancesRequest struct {
 
     // ClusterId 公网IPv4/IPv6加入的共享带宽包ID。
     // 当网络计费方式是共享带宽包计费(`BandwidthCluster`)时需要指定。
+    // 新建公网IPv4时，须为本账号下的共享带宽包，且其城市与线路须与实例所在节点及公网IPv4的线路类型(`networkLineType`)一致。
     ClusterId *string `json:"clusterId,omitempty"`
 
     // Ipv6ClusterId 公网IPv6加入的共享带宽包ID。
@@ -720,6 +721,11 @@ type CreateZecInstancesRequest struct {
 
     // InstanceOptions 实例选项配置。
     InstanceOptions *InstanceOptions `json:"instanceOptions,omitempty"`
+
+    // DryRun 是否只预检本次请求。
+    // 为`true`时只做受理校验（规格、镜像、子网余量、磁盘、配额、带宽、共享带宽包、库存等），不创建实例、不产生订单；校验不通过时返回对应错误码，通过时`orderNumber`为空、`instanceIdSet`与`instances`为空列表。
+    // 库存在预检之后仍可能被占用，实际创建时仍可能因库存不足失败。
+    DryRun *bool `json:"dryRun,omitempty"`
 
 }
 
@@ -6068,7 +6074,7 @@ type CreateEipsRequest struct {
     FlowPackage *float64 `json:"flowPackage,omitempty"`
 
     // ClusterId 共享带宽包ID。
-    // 当网络计费方式为共享带宽包计费(`BandwidthCluster`)时需要指定。
+    // 当网络计费方式为共享带宽包计费(`BandwidthCluster`)时需要指定，须为本账号下的共享带宽包，且其城市与线路须与弹性公网IP（`Remote EIP`为远端节点）一致。
     ClusterId *string `json:"clusterId,omitempty"`
 
     // PeerRegionId 远端的节点ID。
@@ -6101,6 +6107,11 @@ type CreateEipsRequest struct {
     // `STRICT`严格模式必须同时指定`bandwidth`。
     RateLimitMode *string `json:"rateLimitMode,omitempty"`
 
+    // DryRun 是否只预检本次请求。
+    // 为`true`时只做受理校验（带宽与流量包上限、共享带宽包、配额、库存等），不预占地址、不创建弹性公网IP、不产生订单；校验不通过时返回对应错误码，通过时`eipIds`为空列表、`orderNumber`为空。
+    // 库存在预检之后仍可能被占用，实际创建时仍可能因库存不足失败。
+    DryRun *bool `json:"dryRun,omitempty"`
+
 }
 
 type CreateEipsResponse struct {
@@ -6118,9 +6129,11 @@ type CreateEipsResponseParams struct {
     RequestId *string `json:"requestId,omitempty"`
 
     // EipIds 创建的弹性公网IP ID列表。
+    // `dryRun`为`true`时为空列表。
     EipIds []string `json:"eipIds,omitempty"`
 
     // OrderNumber 本次创建的订单编号。
+    // `dryRun`为`true`时为空。
     OrderNumber *string `json:"orderNumber,omitempty"`
 
 }
@@ -10253,6 +10266,10 @@ type CreateNatGatewayRequest struct {
     // Tags 创建NAT网关时关联的标签。
     // 注意：·关联`标签键`不能重复。
     Tags *TagAssociation `json:"tags,omitempty"`
+
+    // DryRun 是否只预检本次请求。
+    // 为`true`时只做受理校验（VPC、子网、安全组、配额等），不创建NAT网关、不产生订单；校验不通过时返回对应错误码，通过时`orderNumber`与`natGatewayId`为空。
+    DryRun *bool `json:"dryRun,omitempty"`
 
 }
 
